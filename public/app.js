@@ -86,7 +86,6 @@
       const on = localStream && localStream.getAudioTracks()[0]?.enabled;
       const v = on ? lvl : 0;
       $("wait-meter").style.width = (v * 100) + "%";
-      $("me-initial").style.setProperty("--lvl", v.toFixed(2));
     });
     return localStream;
   }
@@ -145,7 +144,6 @@
     polite = isPolite;
     $("p-name").textContent = partner.name;
     $("p-initial").textContent = initial(partner.name);
-    $("me-initial").textContent = initial(store.get("st.name", "?"));
     $("p-rating").textContent = partner.rating ? `★ ${partner.rating}` : "";
     $("tile-partner").classList.remove("has-video");
     $("tile-me").classList.remove("has-video");
@@ -199,7 +197,7 @@
     pc.onconnectionstatechange = () => {
       if (!pc) return;
       const st = pc.connectionState;
-      if (st === "connected") setStatus("متصلين. ابدأ الكلام!", true);
+      if (st === "connected") setStatus("متصلين. ابدأ الكلام", true);
       else if (st === "disconnected") setStatus("الاتصال ضعيف... انتظر شوي");
       else if (st === "failed") {
         if (!restarted) { restarted = true; setStatus("نحاول نعيد الاتصال..."); pc.restartIce(); }
@@ -228,16 +226,12 @@
     } catch (e) { console.error(e); }
   });
 
-  // timer ring: one full lap every 5 minutes
-  const RING = 339.3, LAP = 300;
   function startClock() {
     callStart = Date.now(); callSecs = 0;
     clearInterval(clockTimer);
     const draw = () => {
       callSecs = Math.floor((Date.now() - callStart) / 1000);
       $("timer").textContent = fmt(callSecs);
-      const frac = (callSecs % LAP) / LAP || (callSecs ? 1 : 0);
-      $("ring-prog").style.strokeDashoffset = (RING * (1 - frac)).toFixed(1);
     };
     draw(); clockTimer = setInterval(draw, 1000);
   }
@@ -275,7 +269,6 @@
     if (t) t.enabled = !m;
     $("mute").setAttribute("aria-pressed", String(m));
     $("mute").lastElementChild.textContent = m ? "مكتوم" : "كتم";
-    $("me-muted").hidden = !m;
   }
   $("mute").onclick = () => setMuted($("mute").getAttribute("aria-pressed") !== "true");
 
@@ -353,7 +346,7 @@
   function showRate(sub, reported) {
     $("done-time").textContent = fmt(callSecs);
     $("rate-title").textContent = reported ? "تم الإبلاغ" : "انتهت المكالمة";
-    $("rate-sub").textContent = (sub ? sub + " " : "") + "تكلمتوا " + callLength() + ".";
+    $("rate-sub").textContent = sub || "مدة المحادثة";
     $("rate-thanks").hidden = true;
     $("rate-box").hidden = !!reported;
     $("rate-stars").innerHTML = [1, 2, 3, 4, 5].map(n =>
