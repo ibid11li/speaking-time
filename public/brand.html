@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking Time | الهوية</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .b-wrap { max-width: 1080px; margin: 0 auto; padding: 40px clamp(16px, 5vw, 48px) 64px; display: grid; gap: 48px; }
+  .b-wrap h2 { font-size: 26px; margin-bottom: 8px; }
+  .b-wrap p { margin: 0 0 18px; color: var(--muted); max-width: 640px; }
+  .logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .lg { border-radius: 24px; aspect-ratio: 4 / 3; display: grid; place-items: center; gap: 10px; align-content: center; }
+  .lg .word { font-size: clamp(16px, 2.4vw, 24px); }
+  .lg.dark { background: #2A1250; color: #fff; }
+  .lg.light { background: #fff; color: #2A1250; border: 1px solid var(--line); }
+  .lg.grape { background: #7B4DFF; color: #fff; }
+  .lg.grape .word b { color: #2A1250; }
+  .lg.light .word b { color: #7B4DFF; }
+  .sw { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .sw div { border-radius: 18px; padding: 70px 14px 14px; font-size: 14px; font-weight: 600; }
+  .sw span { display: block; font-weight: 400; opacity: .8; direction: ltr; text-align: right; }
+  .type { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .type > div { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 24px; }
+  .big-u { font: 800 56px/1 "Unbounded", sans-serif; letter-spacing: -.03em; color: var(--grape); direction: ltr; }
+  .big-r { font: 700 40px/1.2 "Readex Pro", sans-serif; }
+  .idea { background: var(--plum); color: #fff; border-radius: 28px; padding: clamp(24px, 4vw, 40px); display: grid; grid-template-columns: 160px 1fr; gap: 28px; align-items: center; }
+  .idea p { color: #DDD1FA; margin: 0; }
+  @media (max-width: 760px) { .logos, .type, .idea { grid-template-columns: 1fr; } .sw { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/"><img src="logo.svg" alt="" width="38" height="38"><span class="word" dir="ltr">Speaking<b>Time</b></span></a>
+</header>
+<main class="b-wrap">
+  <section class="idea">
+    <img src="logo.svg" alt="شعار Speaking Time" width="160" height="160">
+    <div>
+      <h2>فكرة الشعار</h2>
+      <p>فقاعة كلام على شكل ساعة إيقاف. الفقاعة تعني المحادثة، والحلقة البرتقالية تعني الوقت اللي تقضيه وأنت تتكلم. ونفس الحلقة تظهر داخل الموقع كمؤقت للمكالمة، عشان الهوية تكون واحدة في كل مكان.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>الشعار على الخلفيات</h2>
+    <p>استخدم النسخة اللي تناسب الخلفية. لا تغيّر ألوان الشعار، ولا تمدّه أو تضغطه.</p>
+    <div class="logos">
+      <div class="lg dark"><img src="logo.svg" alt="" width="72" height="72"><span class="word" dir="ltr">Speaking<b>Time</b></span></div>
+      <div class="lg light"><img src="logo.svg" alt="" width="72" height="72"><span class="word" dir="ltr">Speaking<b>Time</b></span></div>
+      <div class="lg grape"><span class="word" dir="ltr">Speaking<b>Time</b></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>الألوان</h2>
+    <p>البنفسجي الغامق هو الأساس، والبنفسجي الفاتح للأزرار والمواضيع، والمشمشي للوقت والأشياء المهمة، والنعناعي يعني "متصل" أو "يتكلم".</p>
+    <div class="sw">
+      <div style="background:#2A1250;color:#fff">Plum<span>#2A1250</span></div>
+      <div style="background:#7B4DFF;color:#fff">Grape<span>#7B4DFF</span></div>
+      <div style="background:#FFB26B;color:#2A1250">Apricot<span>#FFB26B</span></div>
+      <div style="background:#43D6A8;color:#2A1250">Mint<span>#43D6A8</span></div>
+      <div style="background:#F6F2FF;color:#2A1250;border:1px solid #E6DDF8">Lilac<span>#F6F2FF</span></div>
+      <div style="background:#140A26;color:#fff">Night<span>#140A26</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>الخطوط</h2>
+    <p>خطين فقط. Unbounded للاسم والأرقام الكبيرة، و Readex Pro لكل النصوص بالعربي والإنجليزي. الاثنين مجانيين من Google Fonts.</p>
+    <div class="type">
+      <div><div class="big-u">12:40</div><p style="margin-top:12px">Unbounded: للشعار والمؤقت</p></div>
+      <div><div class="big-r">تكلّم بثقة</div><div class="big-r" dir="ltr" style="text-align:right">Speak with confidence</div><p style="margin-top:12px">Readex Pro: للعناوين والنصوص</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
