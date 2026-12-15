@@ -5,167 +5,109 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speaking Time | تكلّم إنجليزي مع ناس حقيقيين</title>
 <meta name="description" content="Speaking Time: اضغط زر، وتتوصل بشخص يتعلم الإنجليزي مثلك في مكالمة صوتية. مجاني، وبدون تسجيل.">
-<meta name="theme-color" content="#2A1250">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="bar">
-  <a class="brand" href="/" aria-label="Speaking Time">
-    <img src="logo.svg" alt="" width="38" height="38">
-    <span class="word" dir="ltr">Speaking<b>Time</b></span>
-  </a>
-  <div class="live" id="online" aria-live="polite"></div>
+  <a class="brand" href="/"><img src="logo.svg" alt="" width="28" height="28"><span dir="ltr">Speaking Time</span></a>
+  <span class="live" id="online" aria-live="polite"></span>
 </header>
 
 <main>
   <!-- HOME -->
-  <section class="screen home" id="s-home">
-    <div class="hero">
-      <div class="hero-copy">
-        <h1>تكلّم إنجليزي<br>مع ناس يتعلمون مثلك</h1>
-        <p class="lead">اضغط زر واحد، ونوصلك بشخص عشوائي في مكالمة صوتية. تتكلمون الوقت اللي تبونه، وتطلع متى ما بغيت.</p>
-        <form id="join-form" class="join" autocomplete="off">
-          <label for="name">اسمك في المكالمة</label>
-          <div class="join-row">
-            <input id="name" maxlength="20" placeholder="مثلاً: Mohammed" required dir="auto">
-            <button class="btn primary" type="submit">ابدأ محادثة</button>
-          </div>
-          <label class="check"><input type="checkbox" id="agree" required>
-            <span>عمري 18 أو أكثر، وألتزم بالاحترام، وما أشارك معلومات شخصية.</span></label>
-          <p class="err" id="home-err" role="alert"></p>
-        </form>
-      </div>
-
-      <div class="demo" aria-hidden="true">
-        <div class="ring big">
-          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="track"/><circle cx="60" cy="60" r="54" class="prog demo-prog"/></svg>
-          <div class="ring-time" dir="ltr">12:40</div>
-          <div class="ring-sub">دقيقة كلام</div>
-        </div>
-        <div class="chip a"><span class="av">M</span>Mohammed<i class="wave"><b></b><b></b><b></b></i></div>
-        <div class="chip b"><span class="av two">S</span>Sara</div>
-        <div class="bubble" dir="ltr">What is your dream job, and why?</div>
-      </div>
-    </div>
-
-    <div class="how">
-      <div class="how-steps">
-      <h2>كيف تشتغل</h2>
-      <ol class="steps">
-        <li><b>اكتب اسمك واضغط "ابدأ"</b><span>ونسمح للموقع يستخدم المايك.</span></li>
-        <li><b>نوصلك بشخص متاح</b><span>أول ما يدخل أحد، تبدأ المكالمة.</span></li>
-        <li><b>تكلّموا عن الموضوع</b><span>تطلع لكم أسئلة تساعدكم تبدأون الكلام.</span></li>
-      </ol>
-      </div>
-      <div class="rules">
-        <h2>قواعد بسيطة</h2>
-        <ul>
-          <li>احترم الشخص الثاني. أي إساءة تقدر تبلّغ عنها، وينحظر صاحبها.</li>
-          <li>حاول تتكلم بالإنجليزي حتى لو أخطأت. الكل هنا يتعلم.</li>
-          <li>لا تشارك رقمك أو حساباتك أو مكانك.</li>
-          <li>الكاميرا اختيارية. كل شخص يقرر لنفسه.</li>
-        </ul>
-      </div>
-    </div>
+  <section class="screen" id="s-home">
+    <h1>تكلّم إنجليزي مع شخص يتعلم مثلك</h1>
+    <p class="sub">مكالمة صوتية مع شخص عشوائي. مجانية، وبدون تسجيل.</p>
+    <form id="join-form" class="stack" autocomplete="off">
+      <label for="name">اسمك</label>
+      <input id="name" maxlength="20" placeholder="مثلاً: Mohammed" required dir="auto">
+      <label class="check"><input type="checkbox" id="agree" required>
+        <span>عمري 18 أو أكثر، وألتزم بالاحترام.</span></label>
+      <button class="btn primary" type="submit">ابدأ محادثة</button>
+      <p class="err" id="home-err" role="alert"></p>
+    </form>
   </section>
 
   <!-- WAITING -->
-  <section class="screen" id="s-wait" hidden>
-    <div class="panel center wait">
-      <div class="search-ring" aria-hidden="true"><img src="logo.svg" alt="" width="64" height="64"></div>
-      <h2>نبحث لك عن شريك...</h2>
-      <p class="muted">خلك في الصفحة. أول ما يدخل أحد نوصلك فيه.</p>
-      <div class="mic-test"><span>اختبر المايك:</span><div class="meter"><i id="wait-meter"></i></div></div>
-      <p class="tip" id="wait-tip"></p>
-      <button class="btn ghost" id="cancel-wait">إلغاء البحث</button>
-    </div>
+  <section class="screen center" id="s-wait" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <h2>نبحث لك عن شريك...</h2>
+    <p class="sub">خلك في الصفحة. أول ما يدخل أحد نوصلك فيه.</p>
+    <div class="mic"><span>المايك</span><div class="meter"><i id="wait-meter"></i></div></div>
+    <p class="tip" id="wait-tip"></p>
+    <button class="btn" id="cancel-wait">إلغاء</button>
   </section>
 
   <!-- CALL -->
   <section class="screen" id="s-call" hidden>
-    <div class="call">
-      <div class="call-top">
+    <div class="call-head">
+      <div>
+        <div class="partner"><span id="p-name"></span> <span class="stars" id="p-rating"></span></div>
         <div class="status" id="call-status">جاري الاتصال...</div>
-        <div class="ring call-ring">
-          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="track"/><circle cx="60" cy="60" r="54" class="prog" id="ring-prog"/></svg>
-          <div class="ring-time" id="timer" dir="ltr">00:00</div>
-          <div class="ring-sub">مدة المكالمة</div>
-        </div>
       </div>
-
-      <div class="tiles">
-        <div class="tile partner" id="tile-partner">
-          <video id="remote-video" autoplay playsinline muted></video>
-          <div class="face"><span class="av" id="p-initial">?</span></div>
-          <div class="tag"><span id="p-name"></span><span class="stars" id="p-rating"></span></div>
-        </div>
-        <div class="tile me" id="tile-me">
-          <video id="local-video" autoplay playsinline muted></video>
-          <div class="face"><span class="av" id="me-initial">?</span></div>
-          <div class="tag"><span>أنت</span><span class="muted-note" id="me-muted" hidden>مكتوم</span></div>
-        </div>
-      </div>
-      <audio id="remote-audio" autoplay></audio>
-
-      <div class="topic" lang="en" dir="ltr">
-        <p id="topic"></p>
-        <button class="btn soft" id="new-topic">New topic</button>
-      </div>
-
-      <nav class="dock" aria-label="أدوات المكالمة">
-        <button class="dk" id="mute" aria-pressed="false">
-          <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          <span>كتم</span></button>
-        <button class="dk" id="cam" aria-pressed="false">
-          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>
-          <span>الكاميرا</span></button>
-        <button class="dk" id="skip">
-          <svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></svg>
-          <span>تخطي</span></button>
-        <button class="dk warn" id="report">
-          <svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>
-          <span>إبلاغ</span></button>
-        <button class="dk end" id="end">
-          <svg viewBox="0 0 24 24"><path d="M3 14c5-5 13-5 18 0l-2.5 2.5-3-1.5v-2.5a11 11 0 0 0-5 0V15l-3 1.5z"/></svg>
-          <span>إنهاء</span></button>
-      </nav>
+      <div class="timer" id="timer" dir="ltr">00:00</div>
     </div>
+
+    <div class="stage" id="tile-partner">
+      <video id="remote-video" autoplay playsinline muted></video>
+      <div class="face"><span class="av" id="p-initial">?</span></div>
+      <div class="pip" id="tile-me"><video id="local-video" autoplay playsinline muted></video></div>
+    </div>
+    <audio id="remote-audio" autoplay></audio>
+
+    <div class="topic">
+      <p id="topic" lang="en" dir="ltr"></p>
+      <button class="link" id="new-topic">سؤال ثاني</button>
+    </div>
+
+    <div class="controls">
+      <button class="ctl" id="mute" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span>كتم</span></button>
+      <button class="ctl" id="cam" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>
+        <span>الكاميرا</span></button>
+      <button class="ctl" id="skip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM18 5v14"/></svg>
+        <span>التالي</span></button>
+      <button class="ctl end" id="end">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <span>إنهاء</span></button>
+    </div>
+    <p class="center"><button class="link quiet" id="report">إبلاغ عن هذا الشخص</button></p>
   </section>
 
   <!-- RATE -->
-  <section class="screen" id="s-rate" hidden>
-    <div class="panel center">
-      <div class="done-time" id="done-time" dir="ltr">00:00</div>
-      <h2 id="rate-title">انتهت المكالمة</h2>
-      <p class="muted" id="rate-sub"></p>
-      <div id="rate-box">
-        <p>كيف كانت المحادثة؟</p>
-        <div class="rate" id="rate-stars" role="group" aria-label="التقييم"></div>
-        <p class="thanks" id="rate-thanks" hidden>شكراً على تقييمك</p>
-      </div>
-      <div class="row">
-        <button class="btn primary" id="again">محادثة جديدة</button>
-        <button class="btn ghost" id="home-btn">الرئيسية</button>
-      </div>
+  <section class="screen center" id="s-rate" hidden>
+    <h2 id="rate-title">انتهت المكالمة</h2>
+    <p class="sub" id="rate-sub"></p>
+    <div class="done-time" id="done-time" dir="ltr">00:00</div>
+    <div id="rate-box">
+      <p>كيف كانت المحادثة؟</p>
+      <div class="rate" id="rate-stars" role="group" aria-label="التقييم"></div>
+      <p class="thanks" id="rate-thanks" hidden>شكراً على تقييمك</p>
+    </div>
+    <div class="stack">
+      <button class="btn primary" id="again">محادثة جديدة</button>
+      <button class="btn" id="home-btn">الرئيسية</button>
     </div>
   </section>
 </main>
 
-<footer class="foot">Speaking Time: مكان آمن تتدرب فيه على الكلام بالإنجليزي</footer>
-
 <div class="modal" id="m-report" hidden>
-  <div class="panel">
+  <div class="sheet">
     <h3>إبلاغ عن الشريك</h3>
-    <p class="muted">بننهي المكالمة، وما راح يتوصل معك هذا الشخص مرة ثانية.</p>
+    <p class="sub">بننهي المكالمة، وما راح يتوصل معك هذا الشخص مرة ثانية.</p>
     <div class="reasons" id="reasons"></div>
-    <div class="row">
+    <div class="stack">
       <button class="btn danger" id="report-send" disabled>إرسال البلاغ</button>
-      <button class="btn ghost" id="report-cancel">إلغاء</button>
+      <button class="btn" id="report-cancel">إلغاء</button>
     </div>
   </div>
 </div>
