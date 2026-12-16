@@ -63,6 +63,12 @@ const io = new Server(server);
 let waiting = [];               // sockets waiting for a partner
 const partnerOf = new Map();    // socket.id -> partner socket
 const recentSkips = new Map();  // "a|b" -> time
+// Keeping calls alive: the voice goes directly between the two browsers, so a short
+// drop of the connection to this server (bad network, or the server restarting
+// during an update) should not end the call. We wait a little for the person to come back.
+const GRACE_MS = 20_000;
+const lost = new Map();     // "room|clientId" -> {timer, partner, data}  (person dropped, server still up)
+const orphans = new Map();  // room -> {socket, timer}  (people coming back after a server restart)
 
 const hid = id => crypto.createHash("sha256").update("st:" + id).digest("hex").slice(0, 16);
 const pairKey = (a, b) => [a, b].sort().join("|");
@@ -98,15 +104,17 @@ function tryMatch(socket) {
   removeFromQueue(socket);
   partnerOf.set(socket.id, other);
   partnerOf.set(other.id, socket);
+  const room = crypto.randomUUID();
+  socket.data.room = other.data.room = room;
   const topic = randomTopic();
   socket.data.lastTopic = other.data.lastTopic = topic;
   other.emit("matched", {
     partner: { name: socket.data.name, rating: ratingOf(socket.data.clientId) },
-    polite: false, topic
+    polite: false, topic, room
   });
   socket.emit("matched", {
     partner: { name: other.data.name, rating: ratingOf(other.data.clientId) },
-    polite: true, topic
+    polite: true, topic, room
   });
   socket.data.lastPartner = other.data.clientId;
   other.data.lastPartner = socket.data.clientId;
@@ -115,11 +123,19 @@ function tryMatch(socket) {
 function endCall(socket, reason) {
   const partner = partnerOf.get(socket.id);
   partnerOf.delete(socket.id);
+  socket.data.room = null;
   if (partner) {
     partnerOf.delete(partner.id);
+    partner.data.room = null;
     partner.emit("partner-left", { reason });
   }
   return partner;
+}
+function link(a, b, room) {
+  partnerOf.set(a.id, b); partnerOf.set(b.id, a);
+  a.data.room = b.data.room = room;
+  a.data.lastPartner = b.data.clientId;
+  b.data.lastPartner = a.data.clientId;
 }
 
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
@@ -139,6 +155,47 @@ io.on("connection", socket => {
     if (isBanned(socket.data.clientId)) return socket.emit("banned");
     if (partnerOf.has(socket.id)) return;
     tryMatch(socket);
+  });
+
+  // a person in a call reconnected to the server (their call kept going in the browser)
+  socket.on("resume", ({ room, clientId, name, blocked } = {}) => {
+    if (tooMany()) return;
+    room = clean(room, 64); clientId = clean(clientId, 64);
+    if (!room || !clientId || partnerOf.has(socket.id)) return;
+    socket.data.name = clean(name, 20) || "Guest";
+    socket.data.clientId = clientId;
+    socket.data.hid = hid(clientId);
+    socket.data.blocked = Array.isArray(blocked) ? blocked.slice(0, 200).map(b => clean(b, 64)) : [];
+
+    // case 1: the server stayed up and the partner is still here
+    const key = room + "|" + clientId;
+    const l = lost.get(key);
+    if (l) {
+      clearTimeout(l.timer); lost.delete(key);
+      if (l.partner.connected && partnerOf.get(l.partner.id) === l.old) {
+        link(socket, l.partner, room);
+        socket.emit("resumed");
+        return;
+      }
+    }
+    // case 2: the server restarted (or both dropped): wait for the other person to come back too
+    const o = orphans.get(room);
+    if (o && o.socket.connected && o.socket.data.clientId !== clientId && !partnerOf.has(o.socket.id)) {
+      clearTimeout(o.timer); orphans.delete(room);
+      link(socket, o.socket, room);
+      socket.emit("resumed"); o.socket.emit("resumed");
+      broadcastCount();
+      return;
+    }
+    socket.data.room = room;
+    const timer = setTimeout(() => {
+      if (orphans.get(room)?.socket === socket) orphans.delete(room);
+      if (!partnerOf.has(socket.id) && socket.connected) {
+        socket.data.room = null;
+        socket.emit("partner-left", { reason: "disconnect" });
+      }
+    }, GRACE_MS);
+    orphans.set(room, { socket, timer });
   });
 
   socket.on("cancel", () => { removeFromQueue(socket); broadcastCount(); });
@@ -210,7 +267,26 @@ io.on("connection", socket => {
   socket.on("disconnect", () => {
     clearInterval(msgTimer);
     removeFromQueue(socket);
-    endCall(socket, "disconnect");
+    const p = partnerOf.get(socket.id);
+    const room = socket.data.room;
+    if (p && room) {
+      // don't end the call yet: give this person a few seconds to reconnect
+      partnerOf.delete(socket.id);
+      const key = room + "|" + socket.data.clientId;
+      const timer = setTimeout(() => {
+        lost.delete(key);
+        if (partnerOf.get(p.id) === socket) {
+          partnerOf.delete(p.id);
+          p.data.room = null;
+          p.emit("partner-left", { reason: "disconnect" });
+        }
+      }, GRACE_MS);
+      lost.set(key, { timer, partner: p, old: socket });
+    } else {
+      endCall(socket, "disconnect");
+    }
+    const o = orphans.get(room);
+    if (o && o.socket === socket) { clearTimeout(o.timer); orphans.delete(room); }
     broadcastCount();
   });
 });
