@@ -39,6 +39,20 @@
     <form id="join-form" class="stack" autocomplete="off">
       <label for="name" data-i18n="nameLabel"></label>
       <input id="name" maxlength="20" data-i18n-ph="namePh" required dir="auto">
+      <fieldset class="seg">
+        <legend data-i18n="iAm"></legend>
+        <div class="seg-row">
+          <label><input type="radio" name="gender" value="m" required><span data-i18n="man"></span></label>
+          <label><input type="radio" name="gender" value="f" required><span data-i18n="woman"></span></label>
+        </div>
+      </fieldset>
+      <fieldset class="seg">
+        <legend data-i18n="talkWith"></legend>
+        <div class="seg-row">
+          <label><input type="radio" name="pref" value="any" checked><span data-i18n="anyone"></span></label>
+          <label><input type="radio" name="pref" value="same"><span data-i18n="sameOnly"></span></label>
+        </div>
+      </fieldset>
       <label class="check"><input type="checkbox" id="agree" required>
         <span data-i18n="agree"></span></label>
       <button class="btn primary" type="submit" data-i18n="start"></button>
@@ -51,6 +65,7 @@
     <div class="spinner" aria-hidden="true"></div>
     <h2 data-i18n="searching"></h2>
     <p class="sub" data-i18n="waitSub"></p>
+    <p class="note" id="same-note" data-i18n="sameWait" hidden></p>
     <div class="mic"><span data-i18n="mic"></span><div class="meter"><i id="wait-meter"></i></div></div>
     <p class="tip" id="wait-tip"></p>
     <button class="btn" id="cancel-wait" data-i18n="cancel"></button>
