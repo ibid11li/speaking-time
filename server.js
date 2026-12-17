@@ -86,6 +86,9 @@ function removeFromQueue(socket) {
 function canPair(a, b) {
   if (a.id === b.id) return false;
   if (a.data.clientId === b.data.clientId) return false;
+  // "same gender only": both people must fit each other's choice
+  if (a.data.pref === "same" && (!b.data.gender || b.data.gender !== a.data.gender)) return false;
+  if (b.data.pref === "same" && (!a.data.gender || a.data.gender !== b.data.gender)) return false;
   if ((a.data.blocked || []).includes(b.data.hid)) return false;
   if ((b.data.blocked || []).includes(a.data.hid)) return false;
   const t = recentSkips.get(pairKey(a.data.clientId, b.data.clientId));
@@ -105,6 +108,7 @@ function tryMatch(socket) {
   partnerOf.set(socket.id, other);
   partnerOf.set(other.id, socket);
   const room = crypto.randomUUID();
+  if (stats.day) stats.calls++;
   socket.data.room = other.data.room = room;
   const topic = randomTopic();
   socket.data.lastTopic = other.data.lastTopic = topic;
@@ -138,6 +142,29 @@ function link(a, b, room) {
   b.data.lastPartner = a.data.clientId;
 }
 
+const pickGender = g => (g === "m" || g === "f" ? g : null);
+const pickPref = (p, g) => (p === "same" && g ? "same" : "any");
+
+// simple daily numbers (who used the site today), shown at /stats?key=STATS_KEY
+let stats = { day: "", joins: 0, people: new Set(), sameGender: new Set(), men: new Set(), women: new Set(), calls: 0 };
+function countJoin(d) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (stats.day !== day) stats = { day, joins: 0, people: new Set(), sameGender: new Set(), men: new Set(), women: new Set(), calls: 0 };
+  stats.joins++;
+  stats.people.add(d.clientId);
+  if (d.pref === "same") stats.sameGender.add(d.clientId);
+  if (d.gender === "m") stats.men.add(d.clientId);
+  if (d.gender === "f") stats.women.add(d.clientId);
+}
+app.get("/stats", (req, res) => {
+  if (!process.env.STATS_KEY || req.query.key !== process.env.STATS_KEY) return res.status(404).send("Not found");
+  res.json({
+    day: stats.day + " (UTC)", onlineNow: io.engine.clientsCount, waitingNow: waiting.length,
+    peopleToday: stats.people.size, men: stats.men.size, women: stats.women.size,
+    sameGenderOnly: stats.sameGender.size, searchesToday: stats.joins, callsToday: stats.calls
+  });
+});
+
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
 
 io.on("connection", socket => {
@@ -146,23 +173,28 @@ io.on("connection", socket => {
   const msgTimer = setInterval(() => { msgCount = 0; }, 10_000);
   const tooMany = () => ++msgCount > 400;
 
-  socket.on("join", ({ name, clientId, blocked } = {}) => {
+  socket.on("join", ({ name, clientId, blocked, gender, pref } = {}) => {
     if (tooMany()) return;
     socket.data.name = clean(name, 20) || "Guest";
+    socket.data.gender = pickGender(gender);
+    socket.data.pref = pickPref(pref, socket.data.gender);
     socket.data.clientId = clean(clientId, 64) || socket.id;
     socket.data.hid = hid(socket.data.clientId);
     socket.data.blocked = Array.isArray(blocked) ? blocked.slice(0, 200).map(b => clean(b, 64)) : [];
     if (isBanned(socket.data.clientId)) return socket.emit("banned");
     if (partnerOf.has(socket.id)) return;
+    countJoin(socket.data);
     tryMatch(socket);
   });
 
   // a person in a call reconnected to the server (their call kept going in the browser)
-  socket.on("resume", ({ room, clientId, name, blocked } = {}) => {
+  socket.on("resume", ({ room, clientId, name, blocked, gender, pref } = {}) => {
     if (tooMany()) return;
     room = clean(room, 64); clientId = clean(clientId, 64);
     if (!room || !clientId || partnerOf.has(socket.id)) return;
     socket.data.name = clean(name, 20) || "Guest";
+    socket.data.gender = pickGender(gender);
+    socket.data.pref = pickPref(pref, socket.data.gender);
     socket.data.clientId = clientId;
     socket.data.hid = hid(clientId);
     socket.data.blocked = Array.isArray(blocked) ? blocked.slice(0, 200).map(b => clean(b, 64)) : [];
