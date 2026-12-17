@@ -26,6 +26,14 @@
       h1: "Speak English with someone learning like you",
       sub: "A voice call with a random person. Free, no sign-up.",
       nameLabel: "Your name",
+      iAm: "I am",
+      man: "A man",
+      woman: "A woman",
+      talkWith: "Talk with",
+      anyone: "Anyone",
+      sameOnly: "Same gender only",
+      sameWait: "You chose same gender only, so finding a partner may take a little longer.",
+      pickGender: "Please choose: a man or a woman.",
       namePh: "e.g. Mohammed",
       agree: "I'm 18 or older, and I'll be respectful.",
       start: "Start a call",
@@ -88,6 +96,14 @@
       h1: "تكلّم إنجليزي مع شخص يتعلم مثلك",
       sub: "مكالمة صوتية مع شخص عشوائي. مجانية، وبدون تسجيل.",
       nameLabel: "اسمك",
+      iAm: "أنا",
+      man: "رجل",
+      woman: "امرأة",
+      talkWith: "أتكلم مع",
+      anyone: "أي أحد",
+      sameOnly: "نفس الجنس فقط",
+      sameWait: "اخترت نفس الجنس فقط، فممكن يطول البحث عن شريك شوي.",
+      pickGender: "اختر: رجل أو امرأة.",
       namePh: "مثلاً: Mohammed",
       agree: "عمري 18 أو أكثر، وألتزم بالاحترام.",
       start: "ابدأ محادثة",
@@ -202,7 +218,7 @@
     if (!wasConnected) { wasConnected = true; return; }
     // we came back after a drop
     if (pc && currentRoom) {
-      socket.emit("resume", { room: currentRoom, clientId, name: store.get("st.name", "Guest"), blocked: store.get("st.blocked", []) });
+      socket.emit("resume", { room: currentRoom, ...profile() });
       toast(t("socketBack"));
     } else if (current === "wait") {
       joinQueue();
@@ -268,12 +284,24 @@
 
   // ---------- home ----------
   $("name").value = store.get("st.name", "") || store.get("hakee.name", "");
+  const savedGender = store.get("st.gender", ""), savedPref = store.get("st.pref", "any");
+  document.querySelectorAll('[name="gender"]').forEach(r => { r.checked = r.value === savedGender; });
+  document.querySelectorAll('[name="pref"]').forEach(r => { r.checked = r.value === savedPref; });
+  const picked = name => document.querySelector(`[name="${name}"]:checked`)?.value || "";
+  const profile = () => ({
+    name: store.get("st.name", "Guest"), clientId, blocked: store.get("st.blocked", []),
+    gender: store.get("st.gender", ""), pref: store.get("st.pref", "any")
+  });
   $("join-form").addEventListener("submit", async e => {
     e.preventDefault();
     setText("home-err", "");
     const name = $("name").value.trim();
     if (!name) return;
+    const gender = picked("gender");
+    if (!gender) { setText("home-err", "pickGender"); return; }
     store.set("st.name", name);
+    store.set("st.gender", gender);
+    store.set("st.pref", picked("pref") || "any");
     try { await getMic(); }
     catch (err) { setText("home-err", err.message === "https" ? "micHttps" : "micDenied"); return; }
     startSearch();
@@ -282,10 +310,11 @@
   // ---------- waiting ----------
   let tipTimer = 0, tipIndex = 0;
   function joinQueue() {
-    socket.emit("join", { name: store.get("st.name", "Guest"), clientId, blocked: store.get("st.blocked", []) });
+    socket.emit("join", profile());
   }
   function startSearch() {
     show("wait");
+    $("same-note").hidden = store.get("st.pref", "any") !== "same";
     tipIndex = Math.floor(Math.random() * t("tips").length);
     $("wait-tip").textContent = t("tips")[tipIndex];
     clearInterval(tipTimer);
