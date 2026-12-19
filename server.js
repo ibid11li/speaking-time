@@ -77,8 +77,15 @@ function randomTopic(except) {
   do { t = TOPICS[Math.floor(Math.random() * TOPICS.length)]; } while (TOPICS.length > 1 && t === except);
   return t;
 }
+// Send the "online now" number to everyone at most once every 3 seconds.
+// (Sending it on every join/leave meant N people x N messages, which gets slow fast.)
+let countTimer = null;
 function broadcastCount() {
-  io.emit("online", { online: io.engine.clientsCount, waiting: waiting.length });
+  if (countTimer) return;
+  countTimer = setTimeout(() => {
+    countTimer = null;
+    io.emit("online", { online: io.engine.clientsCount, waiting: waiting.length });
+  }, 3000);
 }
 function removeFromQueue(socket) {
   waiting = waiting.filter(s => s.id !== socket.id);
