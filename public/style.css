@@ -129,3 +129,9 @@ input:not([type=checkbox]):focus { border-color: var(--accent); outline: none; }
 .reasons label { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 400; cursor: pointer; }
 .reasons input { accent-color: var(--accent); }
 .toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 12px; z-index: 20; max-width: 90vw; text-align: center; font-size: 15px; }
+
+/* follow on X */
+.follow { text-align: center; margin: 28px 0 0; }
+.xlink { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 500; }
+.xlink:hover { background: var(--surface); }
+.xlink svg { width: 16px; height: 16px; fill: currentColor; }
